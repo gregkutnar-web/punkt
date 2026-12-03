@@ -28,7 +28,7 @@ def load_logo(path):
     out = []
     for el in root.iter():
         if el.tag.endswith("}path"):
-            out.append(f'<path d="{el.get("d")}" fill="{el.get("fill")}"/>')
+            out.append(f'<path d="{el.get("d")}" fill="{el.get("fill")}" fill-rule="evenodd"/>')
     return "".join(out), vb[2], vb[3]
 
 
