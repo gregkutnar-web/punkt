@@ -4,10 +4,14 @@
 Uporaba: python3 build_petrol.py <petrolSvg.svg> [izhod.svg]
 Podoba: Petrolov CGP (bela, rdeča #E30613, temno siva), brez Odiseja elementov.
 """
+import base64
+import io
 import re
 import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
+from PIL import Image
 
 import build_letaki as bl
 from build_letaki import text
@@ -32,11 +36,38 @@ def load_logo(path):
     return "".join(out), vb[2], vb[3]
 
 
+IMG = Path("/tmp/claude-0/-home-user-punkt/8c21b477-d27f-59f1-8152-c812ac447923/images")
+PHOTOS = {"Vino belo": "8.png", "Vino rdeče": "7.png", "Točeno pivo 0,3 l": "3.webp", "Gin Tonic": "gin.png",
+          "Juice vodka": "6.png", "Whiskey cola": "5.webp", "Voda gazirana / negazirana": "4.png",
+          "Fruc pomaranča / limona": "2.png", "Studena ledeni čaj": "1.png"}
+
+
+def photo(name):
+    f = IMG / PHOTOS.get(name, "")
+    if not f.is_file():
+        return None
+    im = Image.open(f).convert("RGBA")
+    im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox())
+    im.thumbnail((600, 600))
+    b = io.BytesIO()
+    im.save(b, "PNG", optimize=True)
+    return base64.b64encode(b.getvalue()).decode(), im.size
+
+
 def frame(x, y, w, h, name):
-    gid = "placeholder_slika_" + re.sub(r"[^a-z0-9]+", "_", name.lower().replace("č", "c").replace("š", "s")).strip("_")
-    return (f'<g id="{gid}"><rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{GREY}" '
-            f'stroke="{RED}" stroke-width="0.8"/>'
-            + text(x + w / 2, y + h / 2 + 3, "slika izdelka", 8.5, 500, INK, anchor="middle", op=0.4) + "</g>")
+    slug = re.sub(r"[^a-z0-9]+", "_", name.lower().replace("č", "c").replace("š", "s")).strip("_")
+    box = (f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" fill="{GREY}" '
+           f'stroke="{RED}" stroke-width="0.8"/>')
+    ph = photo(name)
+    if not ph:
+        return f'<g id="placeholder_slika_{slug}">{box}' + text(x + w / 2, y + h / 2 + 3, "slika izdelka", 8.5, 500, INK, anchor="middle", op=0.4) + "</g>"
+    b64, (iw, ih) = ph
+    pad = 9.0
+    k = min((w - 2 * pad) / iw, (h - 2 * pad) / ih)
+    dw, dh = iw * k, ih * k
+    uri = "data:image/png;base64," + b64
+    return (f'<g id="slika_{slug}">{box}<image x="{x + (w - dw) / 2:.2f}" y="{y + (h - dh) / 2:.2f}" width="{dw:.2f}" '
+            f'height="{dh:.2f}" href="{uri}" xlink:href="{uri}"/></g>')
 
 
 def build(logo):
@@ -60,7 +91,7 @@ def build(logo):
     p.append(f'<g id="podnozje"><rect x="{M}" y="{H - 64}" width="{W - 2 * M}" height="0.6" fill="{INK}" fill-opacity="0.35"/>'
              + text(M, H - 48, FOOT[0], 7, 400, INK, op=0.75, gid="podnozje_1")
              + text(M, H - 38, FOOT[1], 7, 400, INK, op=0.75, gid="podnozje_2") + "</g>")
-    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="{bl.NS}" viewBox="0 0 {W} {H}" width="{W}" height="{H}">\n'
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="{bl.NS}" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {W} {H}" width="{W}" height="{H}">\n'
             f'<title>PETROL ponudba, A4 (210 × 297 mm)</title>\n<g id="stran_petrol_A4">{"".join(p)}</g>\n</svg>')
 
 
