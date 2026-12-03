@@ -37,7 +37,7 @@ def load_logo(path):
 
 
 IMG = Path("/tmp/claude-0/-home-user-punkt/8c21b477-d27f-59f1-8152-c812ac447923/images")
-PHOTOS = {"Vino belo": "8.png", "Vino rdeče": "7.png", "Točeno pivo 0,3 l": "3.webp", "Gin Tonic": "gin.png",
+PHOTOS = {"Vino belo": "8.png", "Vino rdeče": "7.png", "Točeno pivo 0,3 l": "3.webp", "Gin Tonic": "9.webp",
           "Juice vodka": "6.png", "Whiskey cola": "5.webp", "Voda gazirana / negazirana": "4.png",
           "Fruc pomaranča / limona": "2.png", "Studena ledeni čaj": "1.png"}
 
