@@ -77,7 +77,7 @@ def build(logo):
          f'<g id="logotip_petrol" transform="translate({M} 40) scale({s:.5f})">{svg}</g>',
          text(W - M, 40 + lh * s - 2, "petek, 4. 12. 2026", 14, 600, INK, anchor="end", gid="datum"),
          f'<rect id="crta_glava" x="{M}" y="{40 + lh * s + 16:.2f}" width="{W - 2 * M}" height="2" fill="{RED}"/>',
-         text(M, 142, "ponudba", 40, 700, INK, gid="naslov_ponudba")]
+         text(M, 142, "Ponudba", 40, 700, INK, gid="naslov_ponudba")]
     gap = 14.0
     fw, fh, y0, pitch = (W - 2 * M - 2 * gap) / 3, 150.0, 170.0, 200.0
     pics, txt = [], []
